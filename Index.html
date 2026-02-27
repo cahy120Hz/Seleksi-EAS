@@ -1,0 +1,236 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Seleksi Member EAS</title>
+
+<style>
+*{
+margin:0;
+padding:0;
+box-sizing:border-box;
+font-family:Arial, sans-serif;
+}
+
+body{
+background:#0f172a;
+color:white;
+overflow:hidden;
+transition:0.5s;
+}
+
+/* LOADING */
+#loadingScreen{
+position:fixed;
+width:100%;
+height:100vh;
+background:#0f172a;
+display:flex;
+flex-direction:column;
+justify-content:center;
+align-items:center;
+}
+
+.loading-bar{
+width:80%;
+height:20px;
+background:#1e293b;
+border-radius:20px;
+overflow:hidden;
+margin-top:20px;
+}
+
+.loading-fill{
+height:100%;
+width:0%;
+background:linear-gradient(90deg,#00f0ff,#00ff88);
+}
+
+#percent{
+margin-top:10px;
+font-weight:bold;
+}
+
+/* MAIN */
+.section{
+display:none;
+padding:30px;
+animation:fade 0.7s ease;
+}
+
+@keyframes fade{
+from{opacity:0;transform:translateY(20px);}
+to{opacity:1;transform:translateY(0);}
+}
+
+.center{
+max-width:500px;
+margin:auto;
+background:#1e293b;
+padding:20px;
+border-radius:15px;
+box-shadow:0 0 20px #00f0ff55;
+}
+
+h1{
+text-align:center;
+margin-bottom:15px;
+}
+
+button{
+width:100%;
+padding:12px;
+margin-top:10px;
+border:none;
+border-radius:8px;
+background:#00f0ff;
+font-weight:bold;
+cursor:pointer;
+transition:0.3s;
+}
+
+button:hover{
+background:#00ff88;
+box-shadow:0 0 10px #00ff88;
+}
+
+input, textarea{
+width:100%;
+padding:10px;
+margin:8px 0;
+border:none;
+border-radius:8px;
+}
+
+#countdown{
+text-align:center;
+margin-bottom:15px;
+font-weight:bold;
+color:#00ff88;
+}
+</style>
+</head>
+<body>
+
+<!-- LOADING -->
+<div id="loadingScreen">
+<h2>Memuat Sistem Seleksi...</h2>
+<div class="loading-bar">
+<div class="loading-fill" id="loadingFill"></div>
+</div>
+<div id="percent">0%</div>
+</div>
+
+<!-- PERATURAN -->
+<div id="rules" class="section">
+<div class="center">
+<h1>PERATURAN komunitas</h1>
+<p>1. Wajib isi data asli.</p>
+<p>2. Tidak boleh spam.</p>
+<p>3. Hormat kepada admin dan stap.</p>
+<p>4. Siap aktif dan bertanggung jawab.</p>
+<p>5. Jika melanggar akan Sp dan diblacklist.</p>
+<button onclick="lanjutForm()">Saya Setuju & Lanjut</button>
+</div>
+</div>
+
+<!-- FORM -->
+<div id="formSection" class="section">
+<div class="center">
+<h1>FORM SELEKSI MEMBER</h1>
+<div id="countdown"></div>
+
+<input type="text" id="nama" placeholder="Nama Lengkap">
+<input type="number" id="umur" placeholder="Umur">
+<input type="text" id="kelas" placeholder="Kelas / Pendidikan">
+<input type="text" id="kota" placeholder="Kota / Provinsi">
+<textarea id="alasan" placeholder="Alasan ingin bergabung"></textarea>
+
+<button onclick="kirimWA()">Kirim & Confirm</button>
+</div>
+</div>
+
+<script>
+
+/* LOADING */
+let percent = 0;
+let loading = setInterval(function(){
+percent++;
+document.getElementById("loadingFill").style.width = percent + "%";
+document.getElementById("percent").innerText = percent + "%";
+if(percent >= 100){
+clearInterval(loading);
+document.getElementById("loadingScreen").style.display="none";
+document.getElementById("rules").style.display="block";
+document.body.style.overflow="auto";
+}
+},20);
+
+/* LANJUT */
+function lanjutForm(){
+document.getElementById("rules").style.display="none";
+document.getElementById("formSection").style.display="block";
+}
+
+/* COUNTDOWN 3 HARI */
+let deadline = new Date().getTime() + (3*24*60*60*1000);
+let x = setInterval(function(){
+let now = new Date().getTime();
+let distance = deadline - now;
+
+let days = Math.floor(distance/(1000*60*60*24));
+let hours = Math.floor((distance%(1000*60*60*24))/(1000*60*60));
+let minutes = Math.floor((distance%(1000*60*60))/(1000*60));
+
+document.getElementById("countdown").innerHTML =
+"Pendaftaran ditutup dalam: " + days + "H " + hours + "J " + minutes + "M";
+
+if(distance < 0){
+clearInterval(x);
+document.getElementById("countdown").innerHTML="Pendaftaran Ditutup";
+}
+},1000);
+
+/* KODE SELEKSI */
+const kodeList = [
+"SEL-AX91","SEL-BX22","SEL-CZ33","SEL-DT44","SEL-EK55",
+"SEL-FL66","SEL-GH77","SEL-HJ88","SEL-IK99","SEL-JM10"
+];
+
+/* KIRIM WA */
+function kirimWA(){
+
+let nama = document.getElementById("nama").value.trim();
+let umur = document.getElementById("umur").value.trim();
+let kelas = document.getElementById("kelas").value.trim();
+let kota = document.getElementById("kota").value.trim();
+let alasan = document.getElementById("alasan").value.trim();
+
+if(nama=="" || umur=="" || kelas=="" || kota=="" || alasan==""){
+alert("Semua data wajib diisi!");
+return;
+}
+
+if(umur < 10){
+alert("Umur tidak valid!");
+return;
+}
+
+let kodeRandom = kodeList[Math.floor(Math.random()*kodeList.length)];
+
+let pesan = `Halo Admin, saya konfirmasi seleksi.%0A
+Kode Seleksi: ${kodeRandom}%0A
+Nama: ${nama}%0A
+Umur: ${umur}%0A
+Kelas: ${kelas}%0A
+Kota: ${kota}%0A
+Alasan: ${alasan}`;
+
+window.open("https://wa.me/6287859443896?text=" + pesan);
+}
+
+</script>
+
+</body>
+</html>
